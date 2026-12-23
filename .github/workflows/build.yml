@@ -117,9 +117,13 @@ jobs:
               }
           }
           EOF
-      - name: AAB banao
-        run: gradle bundleRelease --no-daemon
+      - name: AAB aur APK banao
+        run: gradle bundleRelease assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: neon-santos-aab
           path: app/build/outputs/bundle/release/*.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neon-santos-apk
+          path: app/build/outputs/apk/release/*.apk
