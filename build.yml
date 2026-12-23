@@ -1,0 +1,125 @@
+name: Build AAB
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v3
+      - name: Project banao
+        run: |
+          mkdir -p app/src/main/java/com/rana/neonsantos app/src/main/assets app/src/main/res/values
+          mv index.html app/src/main/assets/index.html
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "NeonSantos"
+          include ':app'
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' apply false }
+          EOF
+          echo "org.gradle.jvmargs=-Xmx3g" > gradle.properties
+          echo "android.useAndroidX=true" >> gradle.properties
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.rana.neonsantos'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.rana.neonsantos"
+                  minSdk 21
+                  targetSdk 34
+                  versionCode 13
+                  versionName "5.2"
+              }
+              signingConfigs {
+                  release {
+                      storeFile file("../keystore.jks")
+                      storePassword "induscity2026"
+                      keyAlias "induscity"
+                      keyPassword "induscity2026"
+                  }
+              }
+              buildTypes { release { signingConfig signingConfigs.release } }
+              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'com.google.android.gms:play-services-ads:23.0.0'
+          }
+          EOF
+          keytool -genkeypair -keystore keystore.jks -storepass induscity2026 -keypass induscity2026 -alias induscity -dname "CN=Neon Santos,O=Rousan Habib,C=IN" -keyalg RSA -keysize 2048 -validity 12000
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+              <uses-permission android:name="android.permission.CAMERA"/>
+              <application android:label="Neon Santos" android:hardwareAccelerated="true"
+                  android:usesCleartextTraffic="true" android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+                      android:value="ca-app-pub-6502640673171125~8469477257"/>
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:screenOrientation="sensorLandscape"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > app/src/main/java/com/rana/neonsantos/MainActivity.java <<'EOF'
+          package com.rana.neonsantos;
+          import android.annotation.SuppressLint;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import androidx.appcompat.app.AppCompatActivity;
+          import com.google.android.gms.ads.*;
+          import com.google.android.gms.ads.rewarded.RewardedAd;
+          import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+          public class MainActivity extends AppCompatActivity {
+              private WebView web; private RewardedAd rewarded;
+              private static final String REWARDED_ID = "ca-app-pub-6502640673171125/3326484291";
+              @SuppressLint("SetJavaScriptEnabled")
+              @Override protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  MobileAds.initialize(this, s -> loadRewarded());
+                  web = new WebView(this);
+                  web.getSettings().setJavaScriptEnabled(true);
+                  web.getSettings().setDomStorageEnabled(true);
+                  web.addJavascriptInterface(new AdsBridge(), "AndroidAds");
+                  web.loadUrl("file:///android_asset/index.html");
+                  setContentView(web);
+              }
+              private void loadRewarded() {
+                  RewardedAd.load(this, REWARDED_ID, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+                      @Override public void onAdLoaded(RewardedAd ad) { rewarded = ad; }
+                  });
+              }
+              public class AdsBridge {
+                  @JavascriptInterface public void showRewarded() {
+                      runOnUiThread(() -> {
+                          if (rewarded != null) {
+                              rewarded.show(MainActivity.this, r -> web.evaluateJavascript("window.onAdReward && window.onAdReward();", null));
+                              loadRewarded();
+                          }
+                      });
+                  }
+              }
+          }
+          EOF
+      - name: AAB banao
+        run: gradle bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neon-santos-aab
+          path: app/build/outputs/bundle/release/*.aab
