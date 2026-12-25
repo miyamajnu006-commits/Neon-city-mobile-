@@ -1,0 +1,321 @@
+<canvas id="c"></canvas>
+
+<div id="pauseMenu" class="modal-backdrop">
+  <div class="panel-box" style="width:min(300px,90vw);text-align:center">
+    <div class="mm-title" style="font-size:20px;margin-bottom:12px">PAUSED</div>
+    <button id="pmResume" class="mm-btn primary">RESUME</button>
+    <button id="pmSettings" class="mm-btn">GRAPHICS &amp; SETTINGS</button>
+    <button id="pmSave" class="mm-btn">SAVE GAME</button>
+    <button id="pmMenu" class="mm-btn">MAIN MENU</button>
+  </div>
+</div>
+
+<div id="mainMenu">
+  <div class="mm-card">
+    <div class="mm-badge">N</div>
+    <h1 class="mm-title">NEON SANTOS</h1>
+    <div class="mm-sub">OPEN WORLD &middot; CARS &middot; BIKES &middot; MULTIPLAYER</div>
+    <div class="mm-name-row">
+      <input id="mmPlayerName" class="mm-input" maxlength="16" placeholder="Your Name (e.g. Franklin)">
+    </div>
+    <button id="mmPlay" class="mm-btn primary">PLAY OPEN WORLD</button>
+    <button id="mmFriend" class="mm-btn cyan">MULTIPLAYER ROOM</button>
+    <div class="mm-row2">
+      <button id="mmSettings" class="mm-btn">SETTINGS</button>
+      <button id="mmLang" class="mm-btn">LANG: EN</button>
+    </div>
+    <div id="adBanner" style="display:none;margin-top:10px;padding:8px;border-radius:10px;background:#090f1a;border:1px dashed rgba(56,189,248,0.35);color:#64748b;font-size:10px">AD SPACE</div>
+    <button id="mmAdReward" class="mm-btn" style="background:#13233a">WATCH AD &rarr; +Rs 100</button>
+    <div class="mm-footer">CREATED BY ROUSAN HABIB &amp; INDUS &middot; v5.5 MOBILE HD</div>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="lookZone"></div>
+
+  <div id="topL">
+    <div class="hud-row">
+      <div id="money">Rs 500</div>
+      <div id="gfxBadge">HIGH</div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar" id="hp"><i></i></div>
+      <div class="bar" id="hung"><i></i></div>
+      <div class="bar" id="fuel" style="display:none"><i></i></div>
+    </div>
+    <div class="hud-meta">
+      <div id="stars">☆☆☆☆☆</div>
+      <div id="clock">10:00</div>
+      <div id="fps">-- fps</div>
+    </div>
+    <div id="mpPill">ONLINE: 1P</div>
+    <div id="stats">0.00 km</div>
+  </div>
+
+  <div id="topR">
+    <div id="topActions">
+      <button id="pauseBtn" class="top-ico accent" title="Menu">MENU</button>
+      <button id="gear" class="top-ico" title="Settings">SET</button>
+      <button id="mpBtn" class="top-ico green" title="Multiplayer">2P</button>
+      <button id="fcBtn" class="top-ico" title="Jobs">JOBS</button>
+      <button id="phoneBtn" class="top-ico" title="Phone">PHN</button>
+      <button id="photoBtn" class="top-ico" title="Snapshot">CAM</button>
+    </div>
+    <div id="miniWrap">
+      <canvas id="mini" width="150" height="150"></canvas>
+    </div>
+  </div>
+  <div id="missionTip"></div>
+
+  <div id="toast"></div>
+  <div id="mpChatToast"></div>
+  <button id="prompt">INTERACT</button>
+
+  <!-- Left Movement Controls -->
+  <div id="stick"><div id="knob"></div></div>
+  <div id="padLR">
+    <button class="steer-btn" id="pl">&#9664;</button>
+    <button class="steer-btn" id="pr">&#9654;</button>
+  </div>
+
+  <!-- Right Foot Controls -->
+  <div id="footControls">
+    <div id="footGrid">
+      <button id="sprintBtn" class="ctrl-btn">RUN</button>
+      <button id="jumpBtn" class="ctrl-btn">JMP</button>
+      <button id="shootBtn" class="ctrl-btn">HIT</button>
+      <button id="carBtnFoot" class="ctrl-btn">RIDE</button>
+    </div>
+  </div>
+
+  <!-- Right Vehicle Controls -->
+  <div id="driveControls">
+    <div id="driveStack">
+      <div id="speedPill">
+        <div id="speedo">0 km/h</div>
+      </div>
+      <div id="driveSubRow">
+        <button id="lightsBtn" class="ctrl-btn drive-mini">LAMP</button>
+        <button id="hornBtn" class="ctrl-btn drive-mini">HORN</button>
+        <button id="nitroBtn" class="ctrl-btn">N2O</button>
+        <button id="carBtnDrive" class="ctrl-btn drive-mini">EXIT</button>
+      </div>
+      <div id="pedalsRow">
+        <button id="pd" class="pedal">BRAKE</button>
+        <button id="pu" class="pedal">GAS</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS & GRAPHICS MODAL -->
+<div id="gfxPanel" class="modal-backdrop">
+  <div class="panel-box">
+    <div class="panel-head">
+      <h3>SETTINGS</h3>
+      <div id="liveSpec" class="live-spec">HIGH &middot; 60 FPS</div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="gfx">GRAPHICS</button>
+      <button class="tab-btn" data-tab="ctrl">CONTROLS</button>
+      <button class="tab-btn" data-tab="world">CHARACTER</button>
+    </div>
+
+    <div id="tab-gfx" class="tab-pane active">
+      <div class="preset-grid">
+        <button class="preset-btn" data-preset="low"><strong>LOW</strong><span>Potato / Fast &middot; No Shadows</span></button>
+        <button class="preset-btn" data-preset="med"><strong>MEDIUM</strong><span>Balanced &middot; Soft Shadows</span></button>
+        <button class="preset-btn on" data-preset="high"><strong>HIGH</strong><span>GTA HD &middot; Reflections &amp; Bloom</span></button>
+        <button class="preset-btn" data-preset="ultra"><strong>ULTRA</strong><span>Max ClearCoat &amp; Sharpen</span></button>
+      </div>
+      <div class="opt-row">
+        <span>Resolution Scale</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <input id="optResScale" type="range" class="neon-range" min="50" max="125" step="5" value="100">
+          <span id="optResVal" style="min-width:34px;text-align:right;font-size:10.5px;color:#38bdf8">100%</span>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Real-Time Shadows</span>
+        <div class="seg-group" data-opt="shadows">
+          <button class="seg-btn" data-val="off">OFF</button>
+          <button class="seg-btn" data-val="low">1K</button>
+          <button class="seg-btn on" data-val="high">2K</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Bloom &amp; Anti-Aliasing</span>
+        <div class="seg-group" data-opt="post">
+          <button class="seg-btn" data-val="off">OFF</button>
+          <button class="seg-btn on" data-val="on">ON</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Reflections &amp; ClearCoat</span>
+        <div class="seg-group" data-opt="refl">
+          <button class="seg-btn" data-val="off">OFF</button>
+          <button class="seg-btn on" data-val="on">ON</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Draw Distance</span>
+        <div class="seg-group" data-opt="dist">
+          <button class="seg-btn" data-val="short">NEAR</button>
+          <button class="seg-btn" data-val="med">MID</button>
+          <button class="seg-btn on" data-val="far">FAR</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Traffic &amp; Crowd</span>
+        <div class="seg-group" data-opt="crowd">
+          <button class="seg-btn" data-val="low">LOW</button>
+          <button class="seg-btn" data-val="med">MED</button>
+          <button class="seg-btn on" data-val="high">HIGH</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-ctrl" class="tab-pane">
+      <div class="opt-row">
+        <span>Vehicle Steering</span>
+        <div class="seg-group" data-opt="steer">
+          <button class="seg-btn on" data-val="buttons">BUTTONS</button>
+          <button class="seg-btn" data-val="stick">STICK</button>
+          <button class="seg-btn" data-val="gyro">GYRO</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Camera Sensitivity</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <input id="optSens" type="range" class="neon-range" min="4" max="20" step="1" value="10">
+          <span id="optSensVal" style="min-width:28px;text-align:right;font-size:10.5px;color:#38bdf8">1.0x</span>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Auto-Center Camera</span>
+        <div class="seg-group" data-opt="autocam">
+          <button class="seg-btn" data-val="off">OFF</button>
+          <button class="seg-btn on" data-val="on">ON</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Sound &amp; Engine SFX</span>
+        <div class="seg-group" data-opt="sfx">
+          <button class="seg-btn" data-val="off">OFF</button>
+          <button class="seg-btn on" data-val="on">ON</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Spawn Ride Nearby</span>
+        <button id="btnSpawnCar" class="seg-btn on">CAR</button>
+        <button id="btnSpawnBike" class="seg-btn on">BIKE</button>
+      </div>
+    </div>
+
+    <div id="tab-world" class="tab-pane">
+      <div class="opt-row">
+        <span>Human Character</span>
+        <div class="seg-group" data-opt="char">
+          <button class="seg-btn on" data-val="soldier">SOLDIER</button>
+          <button class="seg-btn" data-val="frank">FRANKLIN</button>
+          <button class="seg-btn" data-val="man">CITIZEN</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Flip Facing 180&deg;</span>
+        <button id="btnCharFlip" class="seg-btn">FLIP MODEL</button>
+      </div>
+      <div class="opt-row">
+        <span>Time of Day</span>
+        <div class="seg-group" data-opt="tod">
+          <button class="seg-btn" data-val="day">DAY</button>
+          <button class="seg-btn" data-val="sunset">SUNSET</button>
+          <button class="seg-btn" data-val="night">NIGHT</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Rain Weather</span>
+        <div class="seg-group" data-opt="rain">
+          <button class="seg-btn on" data-val="off">OFF</button>
+          <button class="seg-btn" data-val="on">ON</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Police Wanted</span>
+        <button id="btnBribe" class="seg-btn on">BRIBE (Rs 200)</button>
+      </div>
+    </div>
+
+    <button id="gfxClose" class="close-btn">APPLY &amp; CLOSE</button>
+  </div>
+</div>
+
+<!-- MULTIPLAYER ROOM LOBBY -->
+<div id="p5" class="modal-backdrop">
+  <div class="panel-box" style="width:min(360px,94vw)">
+    <div class="panel-head">
+      <h3>MULTIPLAYER ROOM</h3>
+      <span id="mpCountBadge" class="live-spec">SOLO</span>
+    </div>
+    <div id="p5status" style="font-size:11px;color:#94a3b8;margin-bottom:6px">Host room banao ya 5-digit code daalo</div>
+    <input id="mpNameIn" class="mm-input" style="width:100%;margin-bottom:6px" maxlength="16" placeholder="Player Name">
+    <input id="p5code" class="mp-code-box" placeholder="5 DIGIT" maxlength="5" inputmode="numeric">
+    <div class="mm-row2" style="margin-top:8px">
+      <button id="p5host" class="mm-btn primary" style="margin-top:0">HOST ROOM</button>
+      <button id="p5join" class="mm-btn cyan" style="margin-top:0">JOIN ROOM</button>
+    </div>
+    <div class="mm-row2" style="margin-top:6px">
+      <button id="mpLocalBtn" class="mm-btn" style="margin-top:0;font-size:10.5px">LOCAL TAB SYNC</button>
+      <button id="mpWsToggle" class="mm-btn" style="margin-top:0;font-size:10.5px">WS SERVER</button>
+    </div>
+    <div id="mpWsWrap" style="display:none;margin-top:6px">
+      <input id="mpWsUrl" class="mm-input" style="width:100%" placeholder="ws://localhost:8090">
+    </div>
+    <div id="mpPlayers" class="mp-players">Players in room: You (Local)</div>
+    <div class="mp-chat-row">
+      <input id="mpChatInput" class="mm-input" placeholder="Send message to friends...">
+      <button id="mpChatSend" class="seg-btn on" style="padding:0 12px">SEND</button>
+    </div>
+    <button id="p5close" class="close-btn">RETURN TO GAME</button>
+  </div>
+</div>
+
+<!-- PHONE UI -->
+<div id="phoneUI" class="modal-backdrop">
+  <div class="pframe">
+    <div class="pstatus">NEON 4G &middot; 100%</div>
+    <div class="papps">
+      <button class="app" id="appCam"><span class="ic" style="background:#0284c7">CAM</span>Camera</button>
+      <button class="app" id="appGal"><span class="ic" style="background:#0d9488">GAL</span>Gallery</button>
+      <button class="app" id="appFeed"><span class="ic" style="background:linear-gradient(45deg,#f59e0b,#ef4444)">IG</span>Feed</button>
+      <button class="app" id="appChat"><span class="ic" style="background:#16a34a">WA</span>Chat</button>
+    </div>
+    <div id="pScreen">Select an app</div>
+    <button id="pClose" class="close-btn">CLOSE PHONE</button>
+  </div>
+</div>
+
+<!-- CITY SERVICES / JOBS -->
+<div id="fcPanel" class="modal-backdrop">
+  <div class="panel-box" style="width:min(350px,94vw)">
+    <div class="panel-head">
+      <h3>CITY SERVICES &amp; JOBS</h3>
+    </div>
+    <div id="fcScreen"></div>
+    <button id="fcClose" class="close-btn">CLOSE</button>
+  </div>
+</div>
+
+<!-- NPC DIALOG -->
+<div id="npcPanel" class="modal-backdrop">
+  <div class="panel-box" style="width:min(340px,94vw)">
+    <div class="panel-head"><h3>CITIZEN CHAT</h3></div>
+    <div id="npcLine" style="font-size:12px;color:#bae6fd;margin-bottom:8px">...</div>
+    <div id="npcLog" style="max-height:110px;overflow-y:auto;font-size:11px;text-align:left"></div>
+    <div class="mp-chat-row">
+      <input id="npcInput" class="mm-input" placeholder="Say something...">
+      <button id="npcSend" class="seg-btn on" style="padding:0 12px">SEND</button>
+    </div>
+    <button id="npcClose" class="close-btn">CLOSE</button>
+  </div>
+</div>
